@@ -1,0 +1,10 @@
+<%- include('partials/header', { title: 'Confirmation' }) %>
+<div class="text-center py-20">
+  <h1 class="text-5xl font-extrabold mb-6 text-red-600">Merci pour votre commande !</h1>
+  <p class="text-lg">Commande <span class="font-mono bg-gray-100 px-2 py-1 rounded"><%= orderCode %></span> confirmée.</p>
+  <p class="mt-2 text-xl">Montant : <span class="font-bold"><%= eur(total) %></span></p>
+  <div class="mt-10">
+    <a href="/products" class="px-8 py-3 rounded-full bg-black text-white font-semibold hover:bg-red-600 transition">Continuer vos achats</a>
+  </div>
+</div>
+<%- include('partials/footer') %>

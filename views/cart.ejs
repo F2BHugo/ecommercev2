@@ -1,0 +1,93 @@
+<%- include('partials/header', { title: 'Panier' }) %>
+<h1 class="text-4xl font-extrabold mb-8">Votre Panier</h1>
+
+<% if (!cart.items.length) { %>
+  <p class="text-gray-600">Votre panier est vide.</p>
+<% } else { %>
+  <table class="w-full text-left border-collapse">
+    <thead>
+      <tr class="text-sm text-gray-500 border-b">
+        <th class="py-2">Produit</th>
+        <th>Prix</th>
+        <th>Qté</th>
+        <th>Sous-total</th>
+      </tr>
+    </thead>
+    <tbody>
+      <% cart.items.forEach(i => { %>
+      <tr class="border-b" data-id="<%= i.productId %>">
+        <td class="py-3 flex items-center gap-3">
+          <% if (i.imageUrl) { %>
+            <img class="w-14 h-14 rounded object-cover shadow-sm" src="<%= i.imageUrl %>" alt="<%= i.name %>" />
+          <% } %>
+          <span class="font-medium"><%= i.name %></span>
+        </td>
+        <td><%= eur(i.price) %></td>
+        <td>
+          <input 
+            type="number" 
+            value="<%= i.quantity %>" 
+            min="0" 
+            class="qty-input w-20 border rounded-lg px-3 py-2" 
+            onchange="this.form.submit()"
+            data-id="<%= i.productId %>"
+          />
+        </td>
+        <td class="font-semibold subtotal"><%= eur(i.price * i.quantity) %></td>
+      </tr>
+      <% }) %>
+    </tbody>
+  </table>
+
+  <div class="mt-8 flex items-center justify-between">
+    <form method="post" action="/cart/clear">
+      <button type="submit" class="px-4 py-2 border rounded-full hover:bg-gray-100">Vider le panier</button>
+    </form>
+    <div class="text-right">
+      <div class="text-sm text-gray-500">Total</div>
+      <div id="cart-total" class="text-3xl font-extrabold text-red-600"><%= eur(total) %></div>
+      <a href="/checkout" class="mt-4 inline-block px-8 py-3 rounded-full bg-black text-white font-semibold hover:bg-red-600 transition">Passer la commande</a>
+    </div>
+  </div>
+
+  <script>
+  const fmt = new Intl.NumberFormat('fr-FR', { style: 'currency', currency: 'EUR' });
+  const cartTotalEl = document.getElementById("cart-total");
+
+  function centsToEur(cents) {
+    return fmt.format((cents || 0) / 100);
+  }
+
+  document.querySelectorAll(".qty-input").forEach(input => {
+    const handler = async (e) => {
+      const id = e.target.dataset.id;
+      const quantity = e.target.value;
+
+      const res = await fetch("/cart/update", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ id, quantity })
+      });
+
+      const data = await res.json();
+      if (data?.success) {
+        // 🔹 mise à jour du sous-total de la ligne
+        if (data.itemRemoved) {
+          e.target.closest("tr").remove();
+        } else {
+          e.target.closest("tr").querySelector(".subtotal").textContent =
+            centsToEur(data.itemSubtotal);
+        }
+
+        // 🔹 mise à jour du total global
+        cartTotalEl.textContent = centsToEur(data.total);
+      }
+    };
+
+    input.addEventListener("change", handler);
+    input.addEventListener("input", handler);
+  });
+</script>
+
+<% } %>
+<%- include('partials/footer') %>

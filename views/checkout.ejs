@@ -1,0 +1,24 @@
+<%- include("partials/header") %>
+
+<h1 class="text-2xl font-bold mb-6">Paiement & Livraison</h1>
+
+<form action="/checkout" method="post" class="flex flex-col gap-4 max-w-md">
+  <input type="text" name="name" placeholder="Nom complet" required class="border p-2 rounded">
+  <input type="email" name="email" placeholder="Adresse e-mail" required class="border p-2 rounded">
+
+  <input type="text" name="address" placeholder="Adresse de livraison" required class="border p-2 rounded">
+  <input type="text" name="postalCode" placeholder="Code postal" required class="border p-2 rounded">
+  <input type="text" name="city" placeholder="Ville" required class="border p-2 rounded">
+
+  <label class="font-semibold">Mode de livraison</label>
+  <select name="deliveryMode" class="border p-2 rounded" required>
+    <option value="standard">Standard (5 €)</option>
+    <option value="express">Express (15 €)</option>
+  </select>
+
+  <button type="submit" class="bg-green-600 text-white p-2 rounded hover:bg-green-700">
+    Confirmer la commande
+  </button>
+</form>
+
+<%- include("partials/footer") %>

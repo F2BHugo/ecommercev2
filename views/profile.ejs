@@ -1,0 +1,43 @@
+<%- include("partials/header") %>
+
+<h1 class="text-2xl font-bold mb-6">Mon Profil</h1>
+
+<% if (messages.success && messages.success.length > 0) { %>
+  <div class="bg-green-100 border border-green-400 text-green-700 px-4 py-2 rounded mb-6">
+    <%= messages.success[0] %>
+  </div>
+<% } %>
+
+<div class="mb-6 p-4 bg-gray-100 rounded">
+  <p><strong>Nom d'utilisateur :</strong> <%= user.username %></p>
+  <p><strong>Rôle :</strong> <%= user.role %></p>
+</div>
+
+<h2 class="text-xl font-bold mb-4">Mes commandes</h2>
+
+<% if (orders.length === 0) { %>
+  <p>Aucune commande trouvée.</p>
+<% } else { %>
+  <table class="w-full border-collapse border">
+    <thead>
+      <tr class="bg-gray-200">
+        <th class="border px-3 py-2 text-left">Code</th>
+        <th class="border px-3 py-2 text-left">Date</th>
+        <th class="border px-3 py-2 text-left">Total</th>
+        <th class="border px-3 py-2 text-left">Statut</th>
+      </tr>
+    </thead>
+    <tbody>
+      <% orders.forEach(order => { %>
+        <tr>
+          <td class="border px-3 py-2"><%= order.orderCode %></td>
+          <td class="border px-3 py-2"><%= order.date || "—" %></td>
+          <td class="border px-3 py-2"><%= eur(order.total) %></td>
+          <td class="border px-3 py-2"><%= order.status || "En attente" %></td>
+        </tr>
+      <% }) %>
+    </tbody>
+  </table>
+<% } %>
+
+<%- include("partials/footer") %>
