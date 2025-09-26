@@ -374,6 +374,14 @@ app.post("/cart/clear", (req, res) => {
 });
 
 // Validation checkout avec gestion du stock
+app.get("/checkout", ensureAuthenticated, (req, res) => {
+  const total = req.session.cart.items.reduce((s, i) => s + i.price * i.quantity, 0);
+  if (total === 0) {
+    req.flash("error", "Votre panier est vide.");
+    return res.redirect("/cart");
+  }
+  res.render("checkout", { title: "Paiement & Livraison", total });
+});
 app.post("/checkout", ensureAuthenticated, async (req, res) => {
   try {
     if (req.user.role !== "acheteur")
